@@ -14,9 +14,10 @@ repositories {
 dependencies {
     val dependenciesWithVulnFixes =
         listOf(
-            "org.apache.commons:commons-lang3:3.22.0",
             "org.freemarker:freemarker:2.3.35",
+            "com.google.guava:guava:33.7.2-jre",
         )
+
 
     configurations.all {
         dependenciesWithVulnFixes.forEach {

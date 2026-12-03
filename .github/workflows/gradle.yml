@@ -8,19 +8,22 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ self-hosted-mac, ubuntu-latest ]
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: write # This is required so that the dependency check can push dependency graph to the github repository
     steps:
       - name: 'Build/Test'
         uses: specmatic/specmatic-github-workflows/action-build-gradle@main
         with:
-          runner-label: ubuntu-latest
+          runner-label: ${{ matrix.os }}
           gradle-extra-args: check
 
-
       - name: Publish Snapshot
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/main')
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/main') && matrix.os == 'self-hosted-mac'
         run: ./gradlew publishAllPublicationsToSpecmaticPrivateRepository publishAllPublicationsToSpecmaticSnapshotsRepository
         env:
           ORG_GRADLE_PROJECT_signingInMemoryKey: "${{ secrets.SPECMATIC_GPG_PRIVATE_KEY }}"

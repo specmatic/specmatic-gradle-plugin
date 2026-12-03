@@ -14,14 +14,14 @@ on:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted-mac
     permissions:
       contents: write
     steps:
       - name: 'Build/test'
         uses: specmatic/specmatic-github-workflows/action-build-gradle@main
         with:
-          runner-label: ubuntu-latest
+          runner-label: self-hosted-mac
 
       - name: 'Release'
         run: |

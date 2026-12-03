@@ -95,13 +95,13 @@ specmatic {
     }
     licenseData {
         name = "org.cyclonedx:cyclonedx-gradle-plugin"
-        version = "3.5.1"
+        version = "3.6.1"
         projectUrl = "https://github.com/CycloneDX/cyclonedx-gradle-plugin"
         license = "Apache-2.0"
     }
     licenseData {
         name = "org.cyclonedx.bom:org.cyclonedx.bom.gradle.plugin"
-        version = "3.5.1"
+        version = "3.6.1"
         projectUrl = "https://github.com/CycloneDX/cyclonedx-gradle-plugin"
         license = "Apache-2.0"
     }

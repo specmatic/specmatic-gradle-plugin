@@ -42,6 +42,8 @@ class GitOperationsTest {
             remoteRepoDir.absolutePath,
             gitRepo.absolutePath,
         )
+        gitRepo.execGit(logger, "config", "user.email", "bob@example.org")
+        gitRepo.execGit(logger, "config", "user.name", "Bob")
     }
 
     @Nested

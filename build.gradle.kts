@@ -77,7 +77,7 @@ specmatic {
     }
     licenseData {
         name = "com.github.jk1:gradle-license-report"
-        version = "2.9"
+        version = "3.1.6"
         projectUrl = "https://github.com/jk1/Gradle-License-Report"
         license = "Apache-2.0"
     }

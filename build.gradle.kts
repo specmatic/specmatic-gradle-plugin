@@ -83,7 +83,7 @@ specmatic {
     }
     licenseData {
         name = "org.barfuin.gradle.taskinfo:gradle-taskinfo"
-        version = "2.2.1"
+        version = "3.1.1"
         projectUrl = "https://gitlab.com/barfuin/gradle-taskinfo"
         license = "Apache-2.0"
     }

@@ -27,10 +27,11 @@ abstract class SBOMVulnScanTask
 
 internal fun Project.createSBOMVulnScanTask() {
     val scanTaskName = "vulnScanSBOM"
+    val updateDatabaseTask = updateVulnerabilityDatabaseTask()
     VulnScannerType.entries.forEach { scannerType ->
         val scannerName = if (scannerType == VulnScannerType.TRIVY) "Trivy" else ""
         tasks.register("$scanTaskName$scannerName" + "Scan", SBOMVulnScanTask::class.java) {
-            dependsOn(updateVulnerabilityDatabaseTask())
+            dependsOn(updateDatabaseTask)
             dependsOn(tasks.withType(BaseCyclonedxTask::class.java))
             scannerTool.set(scannerType)
             configureScannerSelection(this, scannerType)

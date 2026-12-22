@@ -26,7 +26,7 @@ dependencies {
     }
 
     implementation("com.adarshr.test-logger:com.adarshr.test-logger.gradle.plugin:4.0.0")
-    implementation("org.semver4j:semver4j:6.1.0")
+    implementation("org.semver4j:semver4j:6.2.0")
     implementation("org.barfuin.gradle.taskinfo:org.barfuin.gradle.taskinfo.gradle.plugin:3.1.1")
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:$embeddedKotlinVersion")
     implementation("commons-codec:commons-codec:1.23.0")
@@ -34,14 +34,14 @@ dependencies {
         exclude(group = "org.codehaus.plexus", module = "plexus-utils")
         exclude(group = "org.codehaus.plexus", module = "plexus-xml")
     }
-    implementation("org.codehaus.plexus:plexus-utils:4.1.0")
+    implementation("org.codehaus.plexus:plexus-utils:4.3.0")
     implementation("org.codehaus.plexus:plexus-xml:4.2.2")
     implementation("com.vanniktech.maven.publish:com.vanniktech.maven.publish.gradle.plugin:0.37.0")
     implementation("com.vanniktech:central-portal:0.37.0")
     implementation("org.kohsuke:github-api:1.330")
     implementation("org.cyclonedx.bom:org.cyclonedx.bom.gradle.plugin:3.6.1")
     implementation("com.github.jk1:gradle-license-report:3.1.6")
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.23.0")
+    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.23.1")
     implementation("com.jakewharton.picnic:picnic:0.7.0")
     implementation("org.gradlex.jvm-dependency-conflict-resolution:org.gradlex.jvm-dependency-conflict-resolution.gradle.plugin:2.5")
     implementation("org.gradlex.java-ecosystem-capabilities:org.gradlex.java-ecosystem-capabilities.gradle.plugin:1.5.3")
@@ -52,7 +52,7 @@ dependencies {
     implementation("io.gitlab.arturbosch.detekt:detekt-gradle-plugin:1.23.8")
     implementation("org.jetbrains.kotlinx:kover-gradle-plugin:0.9.11")
     implementation("org.apache.maven:maven-model:3.10.2")
-    implementation("org.apache.maven:maven-repository-metadata:3.10.1")
+    implementation("org.apache.maven:maven-repository-metadata:3.10.3")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testImplementation("org.assertj:assertj-core:3.27.7")

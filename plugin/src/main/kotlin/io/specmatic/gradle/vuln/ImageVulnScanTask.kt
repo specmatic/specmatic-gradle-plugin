@@ -27,13 +27,15 @@ abstract class ImageVulnScanTask
 
 internal fun Project.createDockerVulnScanTask(imageName: String) {
     val scanTaskName = "vulnScanDocker"
+    val updateDatabaseTask = updateVulnerabilityDatabaseTask()
     VulnScannerType.entries.forEach { scannerType ->
         val scannerName = if (scannerType == VulnScannerType.TRIVY) "Trivy" else ""
         tasks.register("$scanTaskName$scannerName" + "Scan", ImageVulnScanTask::class.java) {
-            dependsOn(updateVulnerabilityDatabaseTask())
+            dependsOn(updateDatabaseTask)
             dependsOn("dockerBuild")
             image = imageName
             scannerTool.set(scannerType)
+            configureScannerSelection(this, scannerType)
             configureScannerState(scannerType)
             skipVulnValidation.set(project.providers.gradleProperty("skipVulnValidation").map { it == "true" }.orElse(false))
             reportsDir.set(

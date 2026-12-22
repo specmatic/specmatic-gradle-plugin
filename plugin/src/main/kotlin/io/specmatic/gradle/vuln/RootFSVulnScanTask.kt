@@ -28,14 +28,16 @@ abstract class RootFSVulnScanTask
 
 internal fun Project.createJarVulnScanTask() {
     val scanTaskName = "vulnScanJar"
+    val updateDatabaseTask = updateVulnerabilityDatabaseTask()
     VulnScannerType.entries.forEach { scannerType ->
         val scannerName = if (scannerType == VulnScannerType.TRIVY) "Trivy" else ""
         tasks.register("$scanTaskName$scannerName" + "Scan", RootFSVulnScanTask::class.java) {
-            dependsOn(updateVulnerabilityDatabaseTask())
+            dependsOn(updateDatabaseTask)
             dependsOn("assemble")
             dependsOn(tasks.withType(Jar::class.java))
             dependsOn(tasks.withType(Sign::class.java))
             scannerTool.set(scannerType)
+            configureScannerSelection(this, scannerType)
             configureScannerState(scannerType)
             skipVulnValidation.set(project.providers.gradleProperty("skipVulnValidation").map { it == "true" }.orElse(false))
             inputDir.set(

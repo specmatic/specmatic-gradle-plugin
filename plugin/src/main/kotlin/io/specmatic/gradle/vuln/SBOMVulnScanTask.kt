@@ -33,6 +33,7 @@ internal fun Project.createSBOMVulnScanTask() {
             dependsOn(updateVulnerabilityDatabaseTask())
             dependsOn(tasks.withType(BaseCyclonedxTask::class.java))
             scannerTool.set(scannerType)
+            configureScannerSelection(this, scannerType)
             configureScannerState(scannerType)
             skipVulnValidation.set(project.providers.gradleProperty("skipVulnValidation").map { it == "true" }.orElse(false))
             sbomFile.set(

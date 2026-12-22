@@ -247,12 +247,27 @@ abstract class UpdateScannerDatabaseWorkAction : WorkAction<UpdateScannerDatabas
 
 internal fun Project.updateVulnerabilityDatabaseTask(): TaskProvider<UpdateVulnerabilityDatabaseTask> {
     val root = rootProject
+    val selectedScannerTools = root.providers
+        .gradleProperty("vulnScanner")
+        .map { listOf(VulnScannerType.from(it)) }
+        .orElse(VulnScannerType.entries)
     return if (root.tasks.findByName("updateVulnerabilityDatabase") == null) {
         root.tasks.register("updateVulnerabilityDatabase", UpdateVulnerabilityDatabaseTask::class.java) {
             group = "verification"
             description = "Updates the vulnerability database used by all vulnerability scans"
+            scannerTools.set(selectedScannerTools)
         }
     } else {
-        root.tasks.named("updateVulnerabilityDatabase", UpdateVulnerabilityDatabaseTask::class.java)
+        root.tasks.named("updateVulnerabilityDatabase", UpdateVulnerabilityDatabaseTask::class.java).apply {
+            configure { scannerTools.set(selectedScannerTools) }
+        }
+    }
+}
+
+internal fun Project.configureScannerSelection(task: AbstractVulnScanTask, type: VulnScannerType) {
+    val selectedScanner = providers.gradleProperty("vulnScanner")
+    task.onlyIf("selected by the vulnScanner property") {
+        val selected = selectedScanner.orNull
+        selected.isNullOrBlank() || VulnScannerType.from(selected) == type
     }
 }

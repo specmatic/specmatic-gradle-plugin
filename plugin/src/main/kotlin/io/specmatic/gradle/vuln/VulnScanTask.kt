@@ -53,7 +53,9 @@ abstract class AbstractVulnScanTask
             reportsDir.get().mkdirs()
 
             val jsonReportFile = getJsonReportFile()
-            runScan(scanner, scanner.commandFor(scannerContext, scanTarget(), "json", extraArgs.get()), jsonReportFile)
+            scanner.withProcessLock {
+                runScan(scanner, scanner.commandFor(scannerContext, scanTarget(), "json", extraArgs.get()), jsonReportFile)
+            }
 
             val textReport = scanner.renderTextReport(jsonReportFile)
             getTextTableReportFile().writeText(textReport)
@@ -229,18 +231,20 @@ abstract class UpdateScannerDatabaseWorkAction : WorkAction<UpdateScannerDatabas
                 context.pluginInfo("Retrying $scannerName installation (attempt ${attempt + 1}) in ${delay}ms: ${error.message}")
             },
         )
-        scanner.databaseUpdateCommands(context).forEach { command ->
-            retryVulnerabilityDatabaseUpdate(
-                action = {
-                    execLauncher.exec {
-                        commandLine(command)
-                        environment(scanner.databaseUpdateEnvironment())
-                    }
-                },
-                onRetry = { attempt, delay, error ->
-                    context.pluginInfo("Retrying $scannerName database update (attempt ${attempt + 1}) in ${delay}ms: ${error.message}")
-                },
-            )
+        scanner.withProcessLock {
+            scanner.databaseUpdateCommands(context).forEach { command ->
+                retryVulnerabilityDatabaseUpdate(
+                    action = {
+                        execLauncher.exec {
+                            commandLine(command)
+                            environment(scanner.databaseUpdateEnvironment())
+                        }
+                    },
+                    onRetry = { attempt, delay, error ->
+                        context.pluginInfo("Retrying $scannerName database update (attempt ${attempt + 1}) in ${delay}ms: ${error.message}")
+                    },
+                )
+            }
         }
     }
 }

@@ -23,7 +23,7 @@ abstract class GithubReleaseBinaryScanner(
     private val repository: String,
     private val executableName: String,
     private val homeDirName: String,
-    private val lockFileName: String,
+    protected val lockFileName: String,
     private val installDirName: String,
     private val versionFileName: String,
 ) : VulnerabilityScanner {
@@ -33,14 +33,12 @@ abstract class GithubReleaseBinaryScanner(
         context.scannerHomeDir.mkdirs()
 
         val lockFile = context.scannerHomeDir.resolve(lockFileName)
-        withInProcessLock(lockFile) {
-            withCrossProcessLock(lockFile) {
-                val binary = executableFile(context)
-                val lastModified = if (binary.exists()) binary.lastModified() else 0L
+        withScannerLock(lockFile) {
+            val binary = executableFile(context)
+            val lastModified = if (binary.exists()) binary.lastModified() else 0L
 
-                if (System.currentTimeMillis() - lastModified > SEVEN_DAYS_IN_MS) {
-                    downloadLatest(context)
-                }
+            if (System.currentTimeMillis() - lastModified > SEVEN_DAYS_IN_MS) {
+                downloadLatest(context)
             }
         }
     }
@@ -170,21 +168,19 @@ abstract class GithubReleaseBinaryScanner(
         return Platform(os = os, arch = arch)
     }
 
-    private fun withInProcessLock(lockFile: File, action: () -> Unit) {
+    protected fun <T> withScannerLock(lockFile: File, action: () -> T): T {
         val lock = inProcessLocks.computeIfAbsent(lockFile.absolutePath) { ReentrantLock() }
         lock.lock()
         try {
-            action()
+            return withCrossProcessLock(lockFile, action)
         } finally {
             lock.unlock()
         }
     }
 
-    private fun withCrossProcessLock(lockFile: File, action: () -> Unit) {
+    private fun <T> withCrossProcessLock(lockFile: File, action: () -> T): T {
         RandomAccessFile(lockFile, "rw").channel.use { channel ->
-            channel.lock().use {
-                action()
-            }
+            return channel.lock().use { action() }
         }
     }
 

@@ -20,6 +20,12 @@ class TrivyScanner :
         installDirName = "trivy",
         versionFileName = "trivy.version",
     ) {
+    override fun <T> withProcessLock(action: () -> T): T {
+        val lockFile = homeDir().resolve(lockFileName)
+        lockFile.parentFile?.mkdirs()
+        return withScannerLock(lockFile, action)
+    }
+
     override fun databaseCacheDirectory(): File = SystemUtils.getUserHome().resolve(".cache/trivy")
 
     override fun versionFile(): File = homeDir().resolve("trivy.version")

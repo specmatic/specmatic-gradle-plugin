@@ -35,13 +35,17 @@ class GrypeScanner :
         "GRYPE_DB_AUTO_UPDATE" to "false",
     )
 
-    override fun commandFor(context: ScannerContext, target: ScanTarget, format: String, extraArgs: List<String>): List<String> = commandPrefix(context, target) +
-        listOf(
-            "--quiet",
-            "--only-fixed",
-            "--output",
-            format,
-        ) + extraArgs
+    override fun commandFor(context: ScannerContext, target: ScanTarget, format: String, extraArgs: List<String>): List<String> {
+        val configArgs = context.grypeConfigFile?.let { listOf("-c", it.absolutePath) }.orEmpty()
+        return commandPrefix(context, target) +
+            configArgs +
+            listOf(
+                "--quiet",
+                "--only-fixed",
+                "--output",
+                format,
+            ) + extraArgs
+    }
 
     override fun renderTextReport(jsonReportFile: File): String {
         val report = jacksonObjectMapper()

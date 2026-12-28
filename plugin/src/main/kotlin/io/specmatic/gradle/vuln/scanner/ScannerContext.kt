@@ -12,6 +12,7 @@ data class ScannerContext(
     val archiveOperations: ArchiveOperations,
     val scannerHomeDir: File,
     val temporaryDir: File,
+    val grypeConfigFile: File? = null,
 ) {
     fun pluginInfo(message: String) = logger.warn("[SGP - $projectPath]: $message")
 }

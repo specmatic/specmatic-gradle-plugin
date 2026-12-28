@@ -1,10 +1,55 @@
 package io.specmatic.gradle.vuln
 
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
 import io.specmatic.gradle.tasks.SpecmaticAggregateTask
 import io.specmatic.gradle.vuln.scanner.VulnScannerType
+import java.io.File
+import java.io.Serializable
 import org.cyclonedx.gradle.CyclonedxDirectTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.provider.ListProperty
+
+data class SbomCpeComponent(
+    val bomRef: String,
+    val name: String,
+    val version: String,
+    val cpe: String,
+    val type: String = "application",
+) : Serializable
+
+abstract class SpecmaticSbomExtension {
+    abstract val includeConfigs: ListProperty<String>
+    abstract val cpeComponents: ListProperty<SbomCpeComponent>
+
+    init {
+        includeConfigs.convention(emptyList())
+        cpeComponents.convention(emptyList())
+    }
+
+    fun includeConfigs(vararg names: String) {
+        includeConfigs.addAll(*names)
+    }
+
+    fun cpeComponent(
+        bomRef: String,
+        name: String,
+        version: String,
+        cpe: String,
+        type: String = "application",
+    ) {
+        cpeComponents.add(
+            SbomCpeComponent(
+                bomRef = bomRef,
+                name = name,
+                version = version,
+                cpe = cpe,
+                type = type,
+            ),
+        )
+    }
+}
 
 internal fun Project.disableVulnScanTasks() {
     tasks.withType(AbstractVulnScanTask::class.java).configureEach {
@@ -53,23 +98,25 @@ class SpecmaticVulnScanPlugin : Plugin<Project> {
         vulnScan.configure { finalizedBy(aggregateReport) }
         target.tasks.withType(AbstractVulnScanTask::class.java).all {
             val scanTask = this
+            val rootGrypeConfig = root.layout.projectDirectory.file(".grype.yaml")
+            if (rootGrypeConfig.asFile.isFile) {
+                grypeConfigFile.set(rootGrypeConfig)
+            }
             vulnScan.configure { dependsOn(scanTask) }
             scanTask.finalizedBy(aggregateReport)
             aggregateReport.configure { mustRunAfter(scanTask) }
         }
         target.tasks.named("check") { dependsOn(vulnScan) }
 
+        val sbomExtension = target.extensions.create("specmaticSbom", SpecmaticSbomExtension::class.java)
+        val bomJsonOutput = target.layout.buildDirectory.file("reports/cyclonedx/bom.json")
+
         target.tasks.register("cyclonedxBom", CyclonedxDirectTask::class.java) {
             group = "Reporting"
             description = "Generates a CycloneDX compliant Software Bill of Materials (SBOM)"
 
             includeBomSerialNumber.set(false)
-            jsonOutput.set(
-                project.layout.buildDirectory
-                    .get()
-                    .asFile
-                    .resolve("reports/cyclonedx/bom.json"),
-            )
+            jsonOutput.set(bomJsonOutput.get().asFile)
             xmlOutput.set(
                 project.layout.buildDirectory
                     .get()
@@ -77,10 +124,50 @@ class SpecmaticVulnScanPlugin : Plugin<Project> {
                     .resolve("reports/cyclonedx/bom.xml"),
             )
 
-            includeConfigs.set(listOf("runtimeClasspath"))
+            includeConfigs.set(
+                sbomExtension.includeConfigs.map { extra ->
+                    (listOf("runtimeClasspath") + extra).distinct()
+                },
+            )
+
+            inputs.property("extraSbomCpeComponents", sbomExtension.cpeComponents)
+
+            val outputFileProvider = bomJsonOutput
+            val cpeComponentsProvider = sbomExtension.cpeComponents
+            doLast {
+                appendCpeComponents(outputFileProvider.get().asFile, cpeComponentsProvider.get())
+            }
         }
 
         target.createSBOMVulnScanTask()
         target.createJarVulnScanTask()
+    }
+}
+
+internal fun appendCpeComponents(bomFile: File, extraComponents: List<SbomCpeComponent>) {
+    if (extraComponents.isEmpty() || !bomFile.isFile) return
+    @Suppress("UNCHECKED_CAST")
+    val bom = JsonSlurper().parse(bomFile) as MutableMap<String, Any?>
+    @Suppress("UNCHECKED_CAST")
+    val components = (bom["components"] as? MutableList<Map<String, Any?>>) ?: mutableListOf<Map<String, Any?>>().also {
+        bom["components"] = it
+    }
+    var updated = false
+    extraComponents.forEach { component ->
+        if (components.none { it["bom-ref"] == component.bomRef }) {
+            components.add(
+                linkedMapOf(
+                    "type" to component.type,
+                    "bom-ref" to component.bomRef,
+                    "name" to component.name,
+                    "version" to component.version,
+                    "cpe" to component.cpe,
+                ),
+            )
+            updated = true
+        }
+    }
+    if (updated) {
+        bomFile.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(bom)))
     }
 }

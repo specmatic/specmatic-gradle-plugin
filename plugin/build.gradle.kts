@@ -38,7 +38,7 @@ dependencies {
     implementation("org.codehaus.plexus:plexus-xml:4.2.2")
     implementation("com.vanniktech.maven.publish:com.vanniktech.maven.publish.gradle.plugin:0.37.0")
     implementation("com.vanniktech:central-portal:0.37.0")
-    implementation("org.kohsuke:github-api:1.330")
+    implementation("org.kohsuke:github-api:1.331")
     implementation("org.cyclonedx.bom:org.cyclonedx.bom.gradle.plugin:3.6.1")
     implementation("com.github.jk1:gradle-license-report:3.1.6")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.23.1")
